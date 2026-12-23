@@ -12,7 +12,7 @@ Two notifications are configurable per site:
 
 | Requirement | Version |
 |---|---|
-| Jahia | ≥ 8.2.2.0 |
+| Jahia | ≥ 8.2.3.11 |
 | `app-shell` | ≥ 4.1 |
 | `graphql-dxm-provider` | ≥ 3.4.0 |
 | `richtext-ckeditor5` | any |
