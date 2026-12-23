@@ -10,9 +10,10 @@
 //     tell the "off" and "on" editors apart),
 //   - focus moved to the panel heading once loading resolves.
 import React from 'react';
+import {vi} from 'vitest';
 import {render, screen, fireEvent, waitFor} from '@testing-library/react';
 import * as apollo from '@apollo/client';
-// Resolved via moduleNameMapper to src/javascript/__mocks__/ckeditorReact.js
+// Resolved via the Vitest aliases of vite.config.ts to src/javascript/__mocks__/ckeditorReact.js
 import {__getFakeEditors, __resetFakeEditors} from '@ckeditor/ckeditor5-react';
 import {FronotifierForm} from './FullReadOnlyNotifier';
 
@@ -29,7 +30,7 @@ describe('FronotifierForm accessibility wiring', () => {
             loading: false,
             error: undefined
         });
-        apollo.useMutation.mockReturnValue([jest.fn().mockResolvedValue({data: {}}), {loading: false}]);
+        apollo.useMutation.mockReturnValue([vi.fn().mockResolvedValue({data: {}}), {loading: false}]);
     });
 
     it('moves focus to the panel heading once loading resolves', () => {
@@ -64,7 +65,7 @@ describe('FronotifierForm accessibility wiring', () => {
 
     it('sets aria-invalid and aria-errormessage on both editor roots when a save fails', async () => {
         // Arrange
-        const mutate = jest.fn().mockResolvedValue({data: {fullReadOnlyNotifier: {updateSettings: false}}});
+        const mutate = vi.fn().mockResolvedValue({data: {fullReadOnlyNotifier: {updateSettings: false}}});
         apollo.useMutation.mockReturnValue([mutate, {loading: false}]);
         render(<FronotifierForm/>);
         await waitFor(() => expect(__getFakeEditors()).toHaveLength(2));
@@ -86,7 +87,7 @@ describe('FronotifierForm accessibility wiring', () => {
 
     it('clears aria-invalid and removes aria-errormessage after a subsequent successful save', async () => {
         // Arrange — first save fails, second succeeds
-        const mutate = jest.fn()
+        const mutate = vi.fn()
             .mockResolvedValueOnce({data: {fullReadOnlyNotifier: {updateSettings: false}}})
             .mockResolvedValueOnce({data: {fullReadOnlyNotifier: {updateSettings: true}}});
         apollo.useMutation.mockReturnValue([mutate, {loading: false}]);
@@ -115,7 +116,7 @@ describe('FronotifierForm accessibility wiring', () => {
 
     it('remounts the polite live region (key bump) so repeated identical messages re-announce', async () => {
         // Arrange
-        const mutate = jest.fn().mockResolvedValue({data: {fullReadOnlyNotifier: {updateSettings: true}}});
+        const mutate = vi.fn().mockResolvedValue({data: {fullReadOnlyNotifier: {updateSettings: true}}});
         apollo.useMutation.mockReturnValue([mutate, {loading: false}]);
         render(<FronotifierForm/>);
 

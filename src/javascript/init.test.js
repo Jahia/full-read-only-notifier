@@ -7,16 +7,17 @@
 // reintroduce the "menu shows but query fails" class of bug fixed by ACDIGITAL-220.
 import init from './init';
 import {registry} from '@jahia/ui-extender';
+import {vi} from 'vitest';
 
-jest.mock('@jahia/ui-extender', () => ({
-    registry: {add: jest.fn()}
+vi.mock('@jahia/ui-extender', () => ({
+    registry: {add: vi.fn()}
 }));
 
 describe('init (admin route registration)', () => {
     let loadNamespaces;
 
     beforeEach(() => {
-        loadNamespaces = jest.fn();
+        loadNamespaces = vi.fn();
         window.jahia = {i18n: {loadNamespaces}};
     });
 

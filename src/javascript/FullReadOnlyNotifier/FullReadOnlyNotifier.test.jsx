@@ -1,4 +1,5 @@
 import React from 'react';
+import {vi} from 'vitest';
 import {render, screen, fireEvent, waitFor} from '@testing-library/react';
 import * as apollo from '@apollo/client';
 import {getSiteKey, FronotifierForm} from './FullReadOnlyNotifier';
@@ -41,7 +42,7 @@ describe('FronotifierForm', () => {
             error: undefined
         });
         // Default mutation stub; individual tests override as needed.
-        apollo.useMutation.mockReturnValue([jest.fn().mockResolvedValue({data: {}}), {loading: false}]);
+        apollo.useMutation.mockReturnValue([vi.fn().mockResolvedValue({data: {}}), {loading: false}]);
     });
 
     it('renders the noSiteKey error UI and skips the query when no site key is present', () => {
@@ -57,7 +58,7 @@ describe('FronotifierForm', () => {
 
     it('announces success when the mutation resolves truthy', async () => {
         // Arrange
-        const mutate = jest.fn().mockResolvedValue({data: {fullReadOnlyNotifier: {updateSettings: true}}});
+        const mutate = vi.fn().mockResolvedValue({data: {fullReadOnlyNotifier: {updateSettings: true}}});
         apollo.useMutation.mockReturnValue([mutate, {loading: false}]);
         render(<FronotifierForm/>);
 
@@ -75,7 +76,7 @@ describe('FronotifierForm', () => {
 
     it('announces an error when the mutation resolves falsy', async () => {
         // Arrange
-        const mutate = jest.fn().mockResolvedValue({data: {fullReadOnlyNotifier: {updateSettings: false}}});
+        const mutate = vi.fn().mockResolvedValue({data: {fullReadOnlyNotifier: {updateSettings: false}}});
         apollo.useMutation.mockReturnValue([mutate, {loading: false}]);
         render(<FronotifierForm/>);
 
@@ -90,7 +91,7 @@ describe('FronotifierForm', () => {
 
     it('announces an error when the mutation throws', async () => {
         // Arrange
-        const mutate = jest.fn().mockRejectedValue(new Error('network down'));
+        const mutate = vi.fn().mockRejectedValue(new Error('network down'));
         apollo.useMutation.mockReturnValue([mutate, {loading: false}]);
         render(<FronotifierForm/>);
 

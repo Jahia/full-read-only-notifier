@@ -53,9 +53,6 @@ updates:
       # js-yaml 5 is a runtime major (API changes); stay on 4.x
       - dependency-name: "js-yaml"
         update-types: ["version-update:semver-major"]
-      # webpack-bundle-analyzer 5 breaks the jsdom test, which needs a source change first
-      - dependency-name: "webpack-bundle-analyzer"
-        update-types: ["version-update:semver-major"]
       # stylelint 18 skipped (stylelint-config-standard-scss 17 peers stylelint ^17)
       - dependency-name: "stylelint"
         update-types: ["version-update:semver-major"]

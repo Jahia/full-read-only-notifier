@@ -1,5 +1,5 @@
 // Lightweight stubs for the @jahia/moonstone components used by the UI.
-const React = require('react');
+import React from 'react';
 
 const Field = props => React.createElement(
     'div',
@@ -18,4 +18,4 @@ const Button = props => React.createElement(
     props.label
 );
 
-module.exports = {Field, Button};
+export {Field, Button};

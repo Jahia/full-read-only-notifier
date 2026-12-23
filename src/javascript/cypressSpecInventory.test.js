@@ -7,12 +7,13 @@
 // removed without reconciling the documented inventory (AGENTS.md "Tests" section and
 // this list).
 //
-// NOTE: jest.config.js roots only gates test DISCOVERY — reading outside
-// src/javascript at runtime is fine.
-const fs = require('fs');
-const path = require('path');
+// NOTE: the Vitest `include` of vite.config.ts only gates test DISCOVERY — reading
+// outside src/javascript at runtime is fine.
+import fs from 'fs';
+import path from 'path';
+import {fileURLToPath} from 'url';
 
-const CYPRESS_E2E_DIR = path.resolve(__dirname, '..', '..', 'tests', 'cypress', 'e2e');
+const CYPRESS_E2E_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'tests', 'cypress', 'e2e');
 
 const EXPECTED_SPECS = [
     '01-fronotifierSettings.cy.ts',
