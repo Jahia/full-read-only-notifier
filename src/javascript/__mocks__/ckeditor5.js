@@ -1,17 +1,60 @@
-// Mock for the `ckeditor5` / `@jahia/ckeditor5` modules.
+// Mock for the `ckeditor5` module (the richtext-ckeditor5 Module Federation remote at runtime).
 //
 // The component imports many named plugin classes plus ClassicEditor from this
 // module. For unit tests we don't run the real editor, so every named import
-// resolves to a harmless placeholder via an ES-module-interop-friendly Proxy.
-const handler = {
-    get: (target, prop) => {
-        if (prop === '__esModule') {
-            return true;
-        }
+// resolves to a harmless placeholder class. An ES module needs its export names
+// statically: add a name here when the component imports a new one from `ckeditor5`.
+function CkeditorStub() {}
 
-        // Return a no-op stub class for any requested named export.
-        return function CkeditorStub() {};
-    }
+export {
+    CkeditorStub as Alignment,
+    CkeditorStub as Autoformat,
+    CkeditorStub as BlockQuote,
+    CkeditorStub as Bold,
+    CkeditorStub as Bookmark,
+    CkeditorStub as ClassicEditor,
+    CkeditorStub as Clipboard,
+    CkeditorStub as Code,
+    CkeditorStub as CodeBlock,
+    CkeditorStub as Essentials,
+    CkeditorStub as FindAndReplace,
+    CkeditorStub as Font,
+    CkeditorStub as FontBackgroundColor,
+    CkeditorStub as FontColor,
+    CkeditorStub as FontFamily,
+    CkeditorStub as FontSize,
+    CkeditorStub as Fullscreen,
+    CkeditorStub as GeneralHtmlSupport,
+    CkeditorStub as Heading,
+    CkeditorStub as HorizontalLine,
+    CkeditorStub as Image,
+    CkeditorStub as ImageCaption,
+    CkeditorStub as ImageResize,
+    CkeditorStub as ImageStyle,
+    CkeditorStub as ImageToolbar,
+    CkeditorStub as ImageUpload,
+    CkeditorStub as Indent,
+    CkeditorStub as IndentBlock,
+    CkeditorStub as Italic,
+    CkeditorStub as Link,
+    CkeditorStub as LinkImage,
+    CkeditorStub as List,
+    CkeditorStub as ListProperties,
+    CkeditorStub as Mention,
+    CkeditorStub as Paragraph,
+    CkeditorStub as PasteFromOffice,
+    CkeditorStub as RemoveFormat,
+    CkeditorStub as ShowBlocks,
+    CkeditorStub as SourceEditing,
+    CkeditorStub as SpecialCharacters,
+    CkeditorStub as SpecialCharactersEssentials,
+    CkeditorStub as Strikethrough,
+    CkeditorStub as Style,
+    CkeditorStub as Table,
+    CkeditorStub as TableCellProperties,
+    CkeditorStub as TableColumnResize,
+    CkeditorStub as TableProperties,
+    CkeditorStub as TableToolbar,
+    CkeditorStub as TextTransformation,
+    CkeditorStub as Underline
 };
-
-module.exports = new Proxy({}, handler);

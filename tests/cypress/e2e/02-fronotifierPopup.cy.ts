@@ -1,4 +1,5 @@
 import { DocumentNode } from 'graphql'
+import { setFullReadOnly } from '../support/fronotifierHelpers'
 
 // Digitall website page where the component will be placed
 const WEBSITE_PATH = '/sites/digitall/home.html'
@@ -19,19 +20,9 @@ const BANNER = '[id="froBanner"]'
 // Server-mode helpers
 // ---------------------------------------------------------------------------
 
-/** Toggle Jahia FULL read-only mode via the tools maintenance endpoint
- *  (the same mechanism as the UI link maintenance.jsp?fullReadOnlyMode=true).
- *  This is what drives renderContext.readOnlyStatus, which the JSP branches on.
- */
-function setFullReadOnly(enabled: boolean) {
-    cy.request({
-        method: 'GET',
-        url: `/modules/tools/maintenance.jsp?fullReadOnlyMode=${enabled}`,
-        auth: { user: 'root', pass: Cypress.env('SUPER_USER_PASSWORD') },
-        failOnStatusCode: false,
-    })
-}
-
+// Toggles Jahia FULL read-only mode via the tools maintenance page, which drives
+// renderContext.readOnlyStatus, the value the JSP branches on. The shared helper first gets
+// the access token the tools pages require (see fronotifierHelpers.ts).
 function enableReadOnly() {
     setFullReadOnly(true)
 }

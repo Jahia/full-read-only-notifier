@@ -5,7 +5,7 @@
     <parent>
         <artifactId>jahia-modules</artifactId>
         <groupId>org.jahia.modules</groupId>
-        <version>8.2.1.0</version>
+        <version>8.2.3.11</version>
     </parent>
     <groupId>org.jahia.community</groupId>
     <artifactId>full-read-only-notifier</artifactId>
@@ -15,10 +15,10 @@
     <description>This is the custom module (full-read-only-notifier) for running on a Digital Experience Manager server.</description>
 
     <properties>
-        <jahia-depends>default,siteSettings,graphql-dxm-provider,richtext-ckeditor5</jahia-depends>
+        <jahia-depends>default,siteSettings,graphql-dxm-provider,richtext-ckeditor5,app-shell=4.1</jahia-depends>
         <jahia-module-signature>MCwCFCeuaJR7/qFvn3vrAQVB8pOGjzlLAhRdLIZcLydHCooaL60TdeU18sHK6A==</jahia-module-signature>
         <require-capability>osgi.extender;filter:="(osgi.extender=org.jahia.bundles.blueprint.extender.config)"</require-capability>
-        <yarn.arguments>build:production</yarn.arguments>
+        <yarn.arguments>build</yarn.arguments>
     </properties>
 
     <scm>
@@ -237,7 +237,7 @@
         <profile>
             <id>dev</id>
             <properties>
-                <yarn.arguments>webpack</yarn.arguments>
+                <yarn.arguments>build</yarn.arguments>
             </properties>
         </profile>
     </profiles>

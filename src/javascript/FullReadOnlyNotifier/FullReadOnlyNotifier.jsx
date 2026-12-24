@@ -56,7 +56,7 @@ import {
 } from 'ckeditor5';
 import {useTranslation} from 'react-i18next';
 import {GET_FRONOTIFIER_SETTINGS, UPDATE_FRONOTIFIER_SETTINGS} from './FullReadOnlyNotifier.gql';
-import styles from './FullReadOnlyNotifier.scss';
+import styles from './FullReadOnlyNotifier.module.scss';
 
 const client = new ApolloClient({
     uri: `${window.contextJsParameters.contextPath}/modules/graphql`,

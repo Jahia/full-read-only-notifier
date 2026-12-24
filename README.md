@@ -12,11 +12,12 @@ Two notifications are configurable per site:
 
 | Requirement | Version |
 |---|---|
-| Jahia | ≥ 8.2.1.0 |
+| Jahia | ≥ 8.2.3.11 |
+| `app-shell` | ≥ 4.1 |
 | `graphql-dxm-provider` | ≥ 3.4.0 |
 | `richtext-ckeditor5` | any |
 
-`jahia-depends`: `default,siteSettings,graphql-dxm-provider,richtext-ckeditor5`
+`jahia-depends`: `default,siteSettings,graphql-dxm-provider,richtext-ckeditor5,app-shell=4.1`
 
 ## Installation
 
@@ -91,7 +92,7 @@ The notification renders as a fixed-position banner (top-right corner) with a di
 mvn clean install
 ```
 
-The Maven build installs Node/Yarn automatically, bundles the React admin panel via Webpack, and packages everything into an OSGi JAR.
+The Maven build installs Node/Yarn automatically, bundles the React admin panel via Vite, and packages everything into an OSGi JAR.
 
 ## Known Limitations and Deferred Work
 

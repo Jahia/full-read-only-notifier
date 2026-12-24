@@ -1,28 +1,22 @@
 // Mock for Apollo hooks/provider. The component imports useQuery/useMutation/
 // ApolloClient/ApolloProvider/InMemoryCache from @apollo/client; this single
-// mock backs both that module and @apollo/react-hooks via moduleNameMapper.
+// mock backs both that module and @apollo/react-hooks via the Vitest aliases
+// of vite.config.ts.
 //
-// Tests override useQuery/useMutation with jest.spyOn on this module to drive
+// Tests override useQuery/useMutation (mockReturnValue) on this module to drive
 // the loading / success / error branches.
-const React = require('react');
+import React from 'react';
+import {vi} from 'vitest';
 
-const useQuery = jest.fn(() => ({data: undefined, loading: false, error: undefined}));
-const useMutation = jest.fn(() => [jest.fn(), {loading: false}]);
+export const useQuery = vi.fn(() => ({data: undefined, loading: false, error: undefined}));
+export const useMutation = vi.fn(() => [vi.fn(), {loading: false}]);
 
-class ApolloClient {
+export class ApolloClient {
     constructor() {}
 }
 
-class InMemoryCache {
+export class InMemoryCache {
     constructor() {}
 }
 
-const ApolloProvider = props => React.createElement(React.Fragment, null, props.children);
-
-module.exports = {
-    useQuery,
-    useMutation,
-    ApolloClient,
-    InMemoryCache,
-    ApolloProvider
-};
+export const ApolloProvider = props => React.createElement(React.Fragment, null, props.children);

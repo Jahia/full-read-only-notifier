@@ -7,4 +7,4 @@ const useTranslation = () => ({
     i18n
 });
 
-module.exports = {useTranslation, __i18n: i18n};
+export {useTranslation, i18n as __i18n};

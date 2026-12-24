@@ -8,7 +8,7 @@
 // a registry (__getFakeEditors) so accessibility tests can assert the
 // aria-invalid / aria-errormessage / aria-labelledby wiring the component
 // applies through editor.editing.view.change(...).
-const React = require('react');
+import React from 'react';
 
 const fakeEditors = [];
 
@@ -56,10 +56,10 @@ const CKEditor = props => {
     }, data);
 };
 
-module.exports = {
-    CKEditor,
-    __getFakeEditors: () => fakeEditors,
-    __resetFakeEditors: () => {
-        fakeEditors.length = 0;
-    }
+export {CKEditor};
+
+export const __getFakeEditors = () => fakeEditors;
+
+export const __resetFakeEditors = () => {
+    fakeEditors.length = 0;
 };

@@ -1,4 +1,5 @@
 import { DocumentNode } from 'graphql'
+import { setFullReadOnly } from '../support/fronotifierHelpers'
 
 // Digitall website page where the component is placed
 const WEBSITE_PATH = '/sites/digitall/home.html'
@@ -38,15 +39,7 @@ const BANNER = '[id="froBanner"]'
 // page and is a test-isolation hazard, not a product behaviour.
 // ---------------------------------------------------------------------------
 
-function setFullReadOnly(enabled: boolean) {
-    cy.request({
-        method: 'GET',
-        url: `/modules/tools/maintenance.jsp?fullReadOnlyMode=${enabled}`,
-        auth: { user: 'root', pass: Cypress.env('SUPER_USER_PASSWORD') },
-        failOnStatusCode: false,
-    })
-}
-
+// The shared helper first gets the access token the tools pages require (see fronotifierHelpers.ts).
 const enableReadOnly = () => setFullReadOnly(true)
 const disableReadOnly = () => setFullReadOnly(false)
 
