@@ -22,57 +22,79 @@ export const publishNode: DocumentNode = require('graphql-tag/loader!../fixtures
 
 const MAINTENANCE_PAGE = '/modules/tools/maintenance.jsp';
 
+/** A switch of the tools maintenance page: its link parameter and the status line it prints. */
+interface MaintenanceSwitch {
+    label: string;
+    param: string;
+    status: RegExp;
+}
+
+const FULL_READ_ONLY: MaintenanceSwitch = {
+    label: 'full read-only mode',
+    param: 'fullReadOnlyMode',
+    status: /The full read-only mode is currently <strong>([A-Z_]+)<\/strong>/
+};
+
+const PARTIAL_READ_ONLY: MaintenanceSwitch = {
+    label: 'legacy read-only mode',
+    param: 'readOnlyMode',
+    status: /The read-only mode is currently <strong>([A-Z_]+)<\/strong>/
+};
+
 /**
- * Toggles Jahia FULL read-only mode via the tools maintenance page (the mechanism
- * driving renderContext.readOnlyStatus, which the JSP branches on).
+ * Switches a mode of the tools maintenance page on or off, and asserts the page then reports it.
  *
  * The tools pages reject a request with parameters unless it carries the access token they
  * hand to the logged-in user ("Missing token", HTTP 500, on Jahia 8.2.3.x and later). So the
  * page is first loaded without parameters, as a root user would open it, and its own
- * "enable / disable full read-only mode" link, which carries that token, is followed. The
- * page only links to the opposite state: no link means the mode is already the requested
- * one, which the status line confirms. The token stays out of the Cypress log (log: false,
- * and no URL in any assertion message).
+ * "enable / disable" link for that mode, which carries that token, is followed. The page only
+ * links to the opposite state: when the status line already reports the requested state,
+ * nothing is sent. The token stays out of the Cypress log (log: false, and no URL in any
+ * assertion message).
  */
-export function setFullReadOnly(enabled: boolean): void {
+function switchMaintenanceMode(modeSwitch: MaintenanceSwitch, enabled: boolean): void {
     const auth = {user: 'root', pass: Cypress.env('SUPER_USER_PASSWORD')};
+    const expected = enabled ? 'ON' : 'OFF';
+    const statusOf = (body: unknown): string | undefined => String(body).match(modeSwitch.status)?.[1];
+
     cy.request({method: 'GET', url: MAINTENANCE_PAGE, auth, log: false}).then(page => {
-        const html = String(page.body);
-        const link = html.match(new RegExp(`href="(\\?fullReadOnlyMode=${enabled}&[^"]+)"`));
-        if (!link) {
-            const status = html.match(/full read-only mode is currently <strong>([A-Z_]+)<\/strong>/);
-            expect(status?.[1], 'full read-only mode status').to.eq(enabled ? 'ON' : 'OFF');
+        if (statusOf(page.body) === expected) {
             return;
         }
 
+        const link = String(page.body).match(new RegExp(`href="(\\?${modeSwitch.param}=${enabled}&[^"]+)"`));
+        expect(link !== null, `link to switch ${modeSwitch.label} ${expected}`).to.eq(true);
         cy.request({
             method: 'GET',
-            url: MAINTENANCE_PAGE + link[1].replace(/&amp;/g, '&'),
+            url: MAINTENANCE_PAGE + (link as RegExpMatchArray)[1].replace(/&amp;/g, '&'),
             auth,
             log: false,
             failOnStatusCode: false
         }).then(response => {
-            expect(response.status, `switching full read-only mode ${enabled ? 'on' : 'off'}`).to.eq(200);
+            expect(response.status, `switching ${modeSwitch.label} ${expected}`).to.eq(200);
+            expect(statusOf(response.body), `${modeSwitch.label} status`).to.eq(expected);
         });
     });
+}
+
+/**
+ * Toggles Jahia FULL read-only mode via the tools maintenance page (the mechanism
+ * driving renderContext.readOnlyStatus, which the JSP branches on).
+ */
+export function setFullReadOnly(enabled: boolean): void {
+    switchMaintenanceMode(FULL_READ_ONLY, enabled);
 }
 
 export const enableReadOnly = (): void => setFullReadOnly(true);
 export const disableReadOnly = (): void => setFullReadOnly(false);
 
 /**
- * Toggles Jahia's LEGACY partial read-only mode (readOnlyMode, not fullReadOnlyMode).
- * Stage 6 verified empirically that this switch does NOT feed
- * renderContext.readOnlyStatus (only the full read-only controller writes it) — it
- * merely blocks edit/contribute/studio/administration. See the 09 spec.
+ * Toggles Jahia's LEGACY partial read-only mode (readOnlyMode, not fullReadOnlyMode), which
+ * blocks the edit/contribute/studio/administration modes. Spec 09 checks that this mode does
+ * not show the notifier banner, which follows the full read-only status only.
  */
 export function setPartialReadOnly(enabled: boolean): void {
-    cy.request({
-        method: 'GET',
-        url: `/modules/tools/maintenance.jsp?readOnlyMode=${enabled}`,
-        auth: {user: 'root', pass: Cypress.env('SUPER_USER_PASSWORD')},
-        failOnStatusCode: false
-    });
+    switchMaintenanceMode(PARTIAL_READ_ONLY, enabled);
 }
 
 /** Writes the notifier settings via the module's own (sanitizing) GraphQL mutation. */
