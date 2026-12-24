@@ -20,16 +20,40 @@ export const deleteNode: DocumentNode = require('graphql-tag/loader!../fixtures/
 export const publishNode: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/mutation/publishNode.graphql');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
+const MAINTENANCE_PAGE = '/modules/tools/maintenance.jsp';
+
 /**
- * Toggles Jahia FULL read-only mode via the tools maintenance endpoint (the mechanism
+ * Toggles Jahia FULL read-only mode via the tools maintenance page (the mechanism
  * driving renderContext.readOnlyStatus, which the JSP branches on).
+ *
+ * The tools pages reject a request with parameters unless it carries the access token they
+ * hand to the logged-in user ("Missing token", HTTP 500, on Jahia 8.2.3.x and later). So the
+ * page is first loaded without parameters, as a root user would open it, and its own
+ * "enable / disable full read-only mode" link, which carries that token, is followed. The
+ * page only links to the opposite state: no link means the mode is already the requested
+ * one, which the status line confirms. The token stays out of the Cypress log (log: false,
+ * and no URL in any assertion message).
  */
 export function setFullReadOnly(enabled: boolean): void {
-    cy.request({
-        method: 'GET',
-        url: `/modules/tools/maintenance.jsp?fullReadOnlyMode=${enabled}`,
-        auth: {user: 'root', pass: Cypress.env('SUPER_USER_PASSWORD')},
-        failOnStatusCode: false
+    const auth = {user: 'root', pass: Cypress.env('SUPER_USER_PASSWORD')};
+    cy.request({method: 'GET', url: MAINTENANCE_PAGE, auth, log: false}).then(page => {
+        const html = String(page.body);
+        const link = html.match(new RegExp(`href="(\\?fullReadOnlyMode=${enabled}&[^"]+)"`));
+        if (!link) {
+            const status = html.match(/full read-only mode is currently <strong>([A-Z_]+)<\/strong>/);
+            expect(status?.[1], 'full read-only mode status').to.eq(enabled ? 'ON' : 'OFF');
+            return;
+        }
+
+        cy.request({
+            method: 'GET',
+            url: MAINTENANCE_PAGE + link[1].replace(/&amp;/g, '&'),
+            auth,
+            log: false,
+            failOnStatusCode: false
+        }).then(response => {
+            expect(response.status, `switching full read-only mode ${enabled ? 'on' : 'off'}`).to.eq(200);
+        });
     });
 }
 
