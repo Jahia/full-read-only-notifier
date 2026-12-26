@@ -1,5 +1,6 @@
 import React from 'react';
 import {registry} from '@jahia/ui-extender';
+import {Notifications} from '@jahia/moonstone';
 import {FullReadOnlyNotifier} from './FullReadOnlyNotifier/FullReadOnlyNotifier';
 
 export default function () {
@@ -9,6 +10,7 @@ export default function () {
         targets: ['administration-sites:10'],
         requiredPermission: 'siteAdminFullReadOnlyNotifier',
         requireModuleInstalledOnSite: 'full-read-only-notifier',
+        icon: React.createElement(Notifications),
         label: 'full-read-only-notifier:label',
         isSelectable: true,
         render: () => React.createElement(FullReadOnlyNotifier)

@@ -6,6 +6,7 @@
 // FronotifierConstants.PERMISSION_SITE_ADMIN value. A drift in either would silently
 // reintroduce the "menu shows but query fails" class of bug fixed by ACDIGITAL-220.
 import init from './init';
+import {Notifications} from '@jahia/moonstone';
 import {registry} from '@jahia/ui-extender';
 import {vi} from 'vitest';
 
@@ -48,6 +49,7 @@ describe('init (admin route registration)', () => {
                 isSelectable: true
             })
         );
+        expect(registry.add.mock.calls[0][2].icon.type).toBe(Notifications);
     });
 
     it('registers a render function that produces the FullReadOnlyNotifier element', () => {
