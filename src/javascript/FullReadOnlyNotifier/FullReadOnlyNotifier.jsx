@@ -486,7 +486,7 @@ export const FronotifierForm = () => {
                       * with a contenteditable, so we expose a real visible label element with a
                       * stable id and point the editable at it via aria-labelledby (set in onReady).
                       */}
-                    <Field label={<span id={CONTENT_OFF_LABEL_ID}>{t('settings.contentOff')}</span>}>
+                    <Field className={styles.fron_field} label={<span id={CONTENT_OFF_LABEL_ID}>{t('settings.contentOff')}</span>}>
                         <div
                             className={`${styles.fron_editor} ${saving ? styles['fron_editor--disabled'] : ''}`}
                             {...(saving ? {inert: ''} : {})}
@@ -511,7 +511,7 @@ export const FronotifierForm = () => {
                         </div>
                     </Field>
 
-                    <Field label={<span id={CONTENT_ON_LABEL_ID}>{t('settings.contentOn')}</span>}>
+                    <Field className={styles.fron_field} label={<span id={CONTENT_ON_LABEL_ID}>{t('settings.contentOn')}</span>}>
                         <div
                             className={`${styles.fron_editor} ${saving ? styles['fron_editor--disabled'] : ''}`}
                             {...(saving ? {inert: ''} : {})}

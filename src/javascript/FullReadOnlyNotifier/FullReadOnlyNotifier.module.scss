@@ -38,7 +38,8 @@
   color: var(--color-danger, #c62828);
 }
 
-.fron_intro {
+/* The doubled class outranks the margin of the Moonstone Typography. */
+.fron_intro.fron_intro {
   margin-bottom: var(--moon-spacing-medium);
 }
 
@@ -67,6 +68,12 @@
   flex-direction: column;
   max-width: 720px;
   gap: var(--spacing-medium, 16px);
+}
+
+/* The Field of Moonstone indents its content; the doubled class aligns it with the text of the card. */
+.fron_field.fron_field {
+  border-left: 0;
+  padding: 0;
 }
 
 .fron_editor {
