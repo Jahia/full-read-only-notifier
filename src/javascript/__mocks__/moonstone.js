@@ -18,4 +18,17 @@ const Button = props => React.createElement(
     props.label
 );
 
-export {Field, Button};
+const Header = props => React.createElement(
+    'header',
+    null,
+    React.createElement('h1', null, props.title),
+    props.mainActions
+);
+
+const LayoutContent = React.forwardRef((props, ref) => React.createElement('div', {ref}, props.header, props.children));
+
+const Paper = props => React.createElement('section', null, props.children);
+
+const Typography = props => React.createElement('span', null, props.children);
+
+export {Button, Field, Header, LayoutContent, Paper, Typography};

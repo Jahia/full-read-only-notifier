@@ -10,9 +10,10 @@
   border: 0;
 }
 
-.fron_wrapper {
-  height: 100%;
-  overflow-y: auto;
+/* The wrapper of LayoutContent wraps its flex column, so the content takes the width of the page. */
+.fron_layout {
+  flex-wrap: nowrap;
+  width: 100%;
 
   :focus-visible {
     outline: 2px solid #0077cc;
@@ -20,11 +21,10 @@
   }
 }
 
-.fron_container {
-  font-family: 'Nunito Sans', sans-serif;
-  color: var(--color-dark, #131c21);
-  max-width: 720px;
-  padding: var(--spacing-large, 24px);
+/* The white card that holds the content of the page, on the grey background of the administration. */
+.fron_card {
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .fron_loading,
@@ -39,22 +39,7 @@
 }
 
 .fron_intro {
-  margin-bottom: var(--spacing-large, 24px);
-  padding: var(--spacing-medium, 16px);
-  background: var(--color-light, #fdfdfd);
-  border-left: 3px solid var(--color-accent, #00a0e3);
-  border-radius: 0 var(--radius, 4px) var(--radius, 4px) 0;
-
-  p {
-    margin: 0 0 var(--spacing-small, 8px);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: #545454;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
+  margin-bottom: var(--moon-spacing-medium);
 }
 
 .fron_alert {
@@ -80,35 +65,8 @@
 .fron_form {
   display: flex;
   flex-direction: column;
+  max-width: 720px;
   gap: var(--spacing-medium, 16px);
-}
-
-.fron_textarea {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 120px;
-  padding: var(--spacing-small, 8px);
-  font-family: 'Nunito Sans', sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--color-dark, #131c21);
-  background: var(--color-light, #fdfdfd);
-  border: 1px solid #767676;
-  border-radius: var(--radius_small, 2px);
-  resize: vertical;
-
-  &:focus,
-  &:focus-visible {
-    outline: 2px solid var(--color-accent, #00a0e3);
-    outline-offset: 2px;
-    border-color: var(--color-accent, #00a0e3);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    background: var(--color-gray_extra_light, #f5f5f5);
-  }
 }
 
 .fron_editor {
@@ -149,22 +107,4 @@
   &--disabled {
     opacity: 0.6;
   }
-}
-
-.fron_actions {
-  display: flex;
-  gap: var(--spacing-small, 8px);
-  margin-top: var(--spacing-small, 8px);
-}
-
-.fron_page_header h2 {
-  margin: 0;
-  padding: 0;
-  margin-left: 25px;
-  font-size: 1.5625rem;
-  line-height: 85px;
-  width: 80%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }

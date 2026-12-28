@@ -38,7 +38,7 @@ describe('FronotifierForm accessibility wiring', () => {
         render(<FronotifierForm/>);
 
         // Assert
-        const heading = screen.getByRole('heading', {level: 2});
+        const heading = screen.getByRole('heading', {level: 1});
         expect(heading).toHaveAttribute('tabindex', '-1');
         expect(heading).toHaveFocus();
     });
