@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ApolloClient, ApolloProvider, InMemoryCache, useMutation, useQuery} from '@apollo/client';
-import {Button, Field} from '@jahia/moonstone';
+import {Button, Field, Header, LayoutContent, Paper, Typography} from '@jahia/moonstone';
 import {CKEditor} from '@ckeditor/ckeditor5-react';
 import {
     Alignment,
@@ -292,7 +292,7 @@ export const FronotifierForm = () => {
     const [updateSettings, {loading: saving}] = useMutation(UPDATE_FRONOTIFIER_SETTINGS);
     const editorOffRef = useRef(null);
     const editorOnRef = useRef(null);
-    const headingRef = useRef(null);
+    const layoutRef = useRef(null);
     const mountedRef = useRef(true);
     const announceTimerRef = useRef(null);
 
@@ -322,8 +322,11 @@ export const FronotifierForm = () => {
     // Move focus to the heading once the form is rendered (after loading
     // resolves) so keyboard/screen-reader users land at the top of the panel.
     useEffect(() => {
-        if (!loading && !error && siteKey && headingRef.current) {
-            headingRef.current.focus();
+        // The Header of Moonstone takes no ref for its title, so the heading is looked up in the page.
+        const heading = layoutRef.current?.querySelector('h1');
+        if (!loading && !error && siteKey && heading) {
+            heading.setAttribute('tabindex', '-1');
+            heading.focus();
         }
     }, [loading, error, siteKey]);
 
@@ -360,15 +363,29 @@ export const FronotifierForm = () => {
     };
 
     if (!siteKey) {
-        return <div className={styles.fron_error} role="alert">{t('settings.noSiteKey')}</div>;
+        return (
+            <LayoutContent hasPadding className={styles.fron_layout} header={<Header title={t('settings.title')}/>}>
+                <div className={styles.fron_error} role="alert">{t('settings.noSiteKey')}</div>
+            </LayoutContent>
+        );
     }
 
+    const title = `${t('settings.title')} - ${siteKey}`;
+
     if (loading) {
-        return <div className={styles.fron_loading} role="status">{t('settings.loading')}</div>;
+        return (
+            <LayoutContent hasPadding className={styles.fron_layout} header={<Header title={title}/>}>
+                <div className={styles.fron_loading} role="status">{t('settings.loading')}</div>
+            </LayoutContent>
+        );
     }
 
     if (error) {
-        return <div className={styles.fron_error} role="alert">{t('settings.error')}: {error.message}</div>;
+        return (
+            <LayoutContent hasPadding className={styles.fron_layout} header={<Header title={title}/>}>
+                <div className={styles.fron_error} role="alert">{t('settings.error')}: {error.message}</div>
+            </LayoutContent>
+        );
     }
 
     const handleSave = async () => {
@@ -403,7 +420,35 @@ export const FronotifierForm = () => {
     };
 
     return (
-        <div className={styles.fron_wrapper}>
+        <LayoutContent
+            ref={layoutRef}
+            hasPadding
+            className={styles.fron_layout}
+            header={
+                <Header
+                    title={title}
+                    mainActions={
+                        <>
+                            <Button
+                                type="button"
+                                size="big"
+                                variant="ghost"
+                                label={t('settings.cancel')}
+                                isDisabled={saving}
+                                onClick={handleCancel}
+                            />
+                            <Button
+                                type="button"
+                                size="big"
+                                label={saving ? t('settings.saving') : t('settings.save')}
+                                isDisabled={saving}
+                                onClick={handleSave}
+                            />
+                        </>
+                    }
+                />
+            }
+        >
             {/*
               * Stable status region. The key forces a remount on every save/cancel
               * so assistive tech reliably re-announces the (possibly repeated) message.
@@ -421,24 +466,19 @@ export const FronotifierForm = () => {
                 {saveStatus === 'error' ? t('settings.saveError') : ''}
             </div>
 
-            <div className={styles.fron_page_header}>
-                <h2 ref={headingRef} tabIndex={-1}>{t('settings.title')} - {siteKey}</h2>
-            </div>
-            <div className={styles.fron_container}>
-                <div className={styles.fron_intro}>
-                    <p>{t('settings.intro')}</p>
+            {saveStatus === 'success' && (
+                <div aria-hidden="true" className={`${styles.fron_alert} ${styles['fron_alert--success']}`}>
+                    {t('settings.saved')}
                 </div>
+            )}
+            {saveStatus === 'error' && (
+                <div aria-hidden="true" className={`${styles.fron_alert} ${styles['fron_alert--error']}`}>
+                    {t('settings.saveError')}
+                </div>
+            )}
 
-                {saveStatus === 'success' && (
-                    <div aria-hidden="true" className={`${styles.fron_alert} ${styles['fron_alert--success']}`}>
-                        {t('settings.saved')}
-                    </div>
-                )}
-                {saveStatus === 'error' && (
-                    <div aria-hidden="true" className={`${styles.fron_alert} ${styles['fron_alert--error']}`}>
-                        {t('settings.saveError')}
-                    </div>
-                )}
+            <Paper className={styles.fron_card}>
+                <Typography className={styles.fron_intro}>{t('settings.intro')}</Typography>
 
                 <div className={styles.fron_form}>
                     {/*
@@ -446,7 +486,7 @@ export const FronotifierForm = () => {
                       * with a contenteditable, so we expose a real visible label element with a
                       * stable id and point the editable at it via aria-labelledby (set in onReady).
                       */}
-                    <Field label={<span id={CONTENT_OFF_LABEL_ID}>{t('settings.contentOff')}</span>}>
+                    <Field className={styles.fron_field} label={<span id={CONTENT_OFF_LABEL_ID}>{t('settings.contentOff')}</span>}>
                         <div
                             className={`${styles.fron_editor} ${saving ? styles['fron_editor--disabled'] : ''}`}
                             {...(saving ? {inert: ''} : {})}
@@ -471,7 +511,7 @@ export const FronotifierForm = () => {
                         </div>
                     </Field>
 
-                    <Field label={<span id={CONTENT_ON_LABEL_ID}>{t('settings.contentOn')}</span>}>
+                    <Field className={styles.fron_field} label={<span id={CONTENT_ON_LABEL_ID}>{t('settings.contentOn')}</span>}>
                         <div
                             className={`${styles.fron_editor} ${saving ? styles['fron_editor--disabled'] : ''}`}
                             {...(saving ? {inert: ''} : {})}
@@ -495,27 +535,9 @@ export const FronotifierForm = () => {
                             />
                         </div>
                     </Field>
-
-                    <div className={styles.fron_actions}>
-                        <Button
-                            type="button"
-                            label={saving ? t('settings.saving') : t('settings.save')}
-                            variant="primary"
-                            isDisabled={saving}
-                            onClick={handleSave}
-                        />
-                        <Button
-                            type="button"
-                            label={t('settings.cancel')}
-                            variant="secondary"
-                            isDisabled={saving}
-                            onClick={handleCancel}
-                        />
-                    </div>
-
                 </div>
-            </div>
-        </div>
+            </Paper>
+        </LayoutContent>
     );
 };
 
